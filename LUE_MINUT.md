@@ -77,3 +77,15 @@ Muista pilkku jokaisen rivin perään. Jos kartta tai lista katoaa tallennuksen 
 | **Vision Oranssi** | **#F79C09** | Toiminto- ja korostusväri (napin teksti aina tumma) |
 
 Fontit: **Instrument Serif** (otsikot, kuten mainoksen "Suunniteltu arkeen ja juhlaan") ja **Jost** (teksti sekä harvennetut versaalit, esim. palvelurivi).
+
+## Oma verkko-osoite (arkvisio.fi) käyttöön
+Jakotiedot, kanoniset osoitteet, sivukartta ja robots.txt käyttävät nyt osoitetta
+`https://arkvisio-aleksei.github.io/www.arkvisio.fi/`. Kun oma osoite kytketään, vaihda se kaikkiin näihin:
+`*.html` (canonical, og:url, og:image, yritystiedot index.html:ssä), `sitemap.xml` ja `robots.txt`.
+
+## Kansivideo
+Tietokoneella `assets/video/kansi.mp4`, puhelimella (alle 600 px) kevyempi rajattu `assets/video/kansi-mobiili.mp4`.
+Kun video vaihdetaan, tee molemmat versiot ja nosta `?v=`-numeroa.
+
+## Fontit
+Fontit ovat omalla palvelimella (`assets/fontit/`, `css/fontit.css`), ei Googlen palvelimelta.
