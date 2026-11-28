@@ -186,6 +186,13 @@ window.luoKartta = function (juuri, asetukset = {}) {
     const kk = Math.min(w * .78 / (sade * leveys), h * .62 / (sade * korkeus));
     return [Math.max(NAKYMA_SUOMI.k, Math.min(400, kk)), [(lon0 + lon1) / 2, keskiLat + (lat1 - lat0) * .08]];
   }
+  // Pääkaupunkiseutu (Espoo–Helsinki–Vantaa) kokonaan näkyviin
+  function pksNakyma() {
+    if (!w) return [NAKYMA_SUOMI.k, NAKYMA_SUOMI.keski];
+    const lon0 = 24.5, lon1 = 25.25, lat0 = 60.13, lat1 = 60.37, rad = Math.PI / 180, keskiLat = (lat0 + lat1) / 2;
+    const kk = Math.min(w * .8 / (sade * (lon1 - lon0) * Math.cos(keskiLat * rad) * rad), h * .7 / (sade * (lat1 - lat0) * rad));
+    return [Math.max(NAKYMA_SUOMI.k, Math.min(400, kk)), [(lon0 + lon1) / 2, keskiLat + (lat1 - lat0) * .06]];
+  }
   const tyypit = window.KOHDETYYPIT;
   const tyyppiIdt = Object.keys(tyypit);
   const aktiiviset = new Set(tyyppiIdt);
@@ -676,9 +683,8 @@ window.luoKartta = function (juuri, asetukset = {}) {
   new IntersectionObserver((merkinnat, havainnoija) => {
     if (esitetty || !merkinnat.some(m => m.isIntersecting)) return;
     esitetty = true; havainnoija.disconnect();
-    introt.push(setTimeout(() => { lenna(NAKYMA_SUOMI.k, NAKYMA_SUOMI.keski, 2400); lukitseSuomeen(); }, 300));
-    // Korttitilassa jatketaan Suomesta Uudellemaalle, jossa suurin osa kohteista on.
-    if (kortti) introt.push(setTimeout(() => { if (!avoin) lenna(...kohdeNakyma(), 2600); }, 3600));
+    // Yksi lento suoraan pääkaupunkiseudulle, jossa suurin osa kohteista on.
+    introt.push(setTimeout(() => { lukitseSuomeen(); lenna(...pksNakyma(), 3200); }, 300));
   }, { threshold: .35 }).observe(alue);
 
   return {
