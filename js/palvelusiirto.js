@@ -38,6 +38,11 @@
       korvaa('main');
       const kuvaus = uusi.querySelector('meta[name="description"]');
       if (kuvaus) document.querySelector('meta[name="description"]').setAttribute('content', kuvaus.content);
+      // Kanoninen osoite ja jakotiedot uuden sivun mukaisiksi
+      ['link[rel="canonical"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]'].forEach(sel => {
+        const a = document.querySelector(sel), b = uusi.querySelector(sel);
+        if (a && b) a.replaceWith(b.cloneNode());
+      });
       const nyt = tiedosto(url);
       document.querySelectorAll('.alavalikko a.ali').forEach(a => {
         if (tiedosto(a.href) === nyt) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
