@@ -6,8 +6,12 @@
 (function () {
   const kohteet = window.REFERENSSIT || [], luokat = window.REFERENSSILUOKAT || {};
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // -web.jpg-kuvilla on myös 1200 px versio (-1200-web.jpg): selain valitsee sopivan koon
+  const KOOT = '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 60vw';
+  const lahteet = k => /-web\.jpg$/.test(k.kuva)
+    ? ` srcset="${esc(k.kuva.replace(/-web\.jpg$/, '-1200-web.jpg'))} 1200w, ${esc(k.kuva)} 2400w" sizes="${KOOT}"` : '';
   const kuvaHtml = (k, laiska) => k.kuva
-    ? `<img src="${esc(k.kuva)}" alt="${esc(k.nimi)}, ${esc(k.paikka)}"${laiska ? ' loading="lazy"' : ''} decoding="async">`
+    ? `<img src="${esc(k.kuva)}"${lahteet(k)} alt="${esc(k.nimi)}, ${esc(k.paikka)}"${laiska ? ' loading="lazy"' : ''} decoding="async">`
     : `<div class="akso ref-piirros" data-piirros="${kohteet.indexOf(k)}" aria-hidden="true"></div>`;
   const piirraKuvat = juuri => {
     if (!window.piirraAkso) return;
