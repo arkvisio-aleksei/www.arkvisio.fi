@@ -18,7 +18,7 @@ window.IKONIT = (function () {
     paa:        '<rect x="4.5" y="4" width="15" height="17" rx="1"/><path d="M9 4V2.5h6V4"/><path d="m8.5 13 2.5 2.5 4.5-5"/>',
     ark:        '<path d="M3.5 20.5V3.5l17 17z"/><path d="M7.5 16.5v-4.5l4.5 4.5z"/><path d="M3.5 8h2M3.5 12h2"/>',
     rak:        '<path d="M2.5 20.5h19"/><path d="M4 20.5V9h16v11.5"/><path d="M4 9l4 11.5L12 9l4 11.5L20 9"/>',
-    kypara:     '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M2.5 16h19a1.5 1.5 0 0 1 0 3h-18a1 1 0 0 1-1-1z"/><path d="M10 8.3V13h4V8.3"/><path d="M7 10.4a7 7 0 0 0-1 5.6M17 10.4a7 7 0 0 1 1 5.6"/>',
+    kypara:     '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M3.5 16h17a1.5 1.5 0 0 1 0 3h-17a1.5 1.5 0 0 1 0-3z"/><path d="M10 8.3V13h4V8.3"/><path d="M7 10.4a7 7 0 0 0-1 5.6M17 10.4a7 7 0 0 1 1 5.6"/>',
     valvonta:   '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     tarkastus:  '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="m9 15 2 2 4-4"/>',
     pisara:     '<path d="M12 3s6.5 7.2 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10.2 12 3 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/>',
@@ -34,7 +34,7 @@ window.IKONIT = (function () {
     rossi:      '<path d="M2 19.5h20"/><path d="M5 12V7l7-5 7 5v5"/><path d="M4 12h16"/><path d="M5 12v7.5M19 12v7.5M12 12v7.5"/><path d="M7.5 15.5h2M14.5 15.5h2"/>',
     kellari:    '<path d="M2 12.5h20"/><path d="M5 12.5V7l7-5 7 5v5.5"/><rect x="5" y="12.5" width="14" height="8.5" stroke-dasharray="2 1.6"/><path d="M8 17h3"/>',
     suunnittelu:'<path d="M3.5 20.5V3.5l17 17z"/><path d="M7.5 16.5v-4.5l4.5 4.5z"/><path d="M3.5 8h2M3.5 12h2"/>',
-    tyomaa:     '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M2.5 16h19a1.5 1.5 0 0 1 0 3h-18a1 1 0 0 1-1-1z"/><path d="M10 8.3V13h4V8.3"/><path d="M7 10.4a7 7 0 0 0-1 5.6M17 10.4a7 7 0 0 1 1 5.6"/>',
+    tyomaa:     '<path d="M4 16a8 8 0 0 1 16 0"/><path d="M3.5 16h17a1.5 1.5 0 0 1 0 3h-17a1.5 1.5 0 0 1 0-3z"/><path d="M10 8.3V13h4V8.3"/><path d="M7 10.4a7 7 0 0 0-1 5.6M17 10.4a7 7 0 0 1 1 5.6"/>',
     tutkimus:   '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20.5 20.5-5.4-5.4"/><path d="M10.5 7.5v6M7.5 10.5h6"/>',
   };
   return nimi => `<svg class="ikoni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${polut[nimi] || ''}</svg>`;
