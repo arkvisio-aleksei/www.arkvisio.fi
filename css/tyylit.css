@@ -640,7 +640,7 @@ main, .alatunniste { position: relative; z-index: 1; }
    Alue on kuvan takia korkeampi. Kuvaa tummennettu ylä- ja alareunasta, jotta logo ja iskulause erottuvat.
    Vierittäessä iskulause häipyy ennen palkkia ja palkin tumma tausta tulee esiin vasta lopussa. */
 .etusivu { --paneeli-korkeus: clamp(460px, 64svh, 780px); }
-.etusivu .paakuva { background: #1F2229 url("../assets/images/kansikuva.jpg?v=1080") 52% 62% / cover no-repeat; }
+.etusivu .paakuva { background: #1F2229 url("../assets/images/kansikuva.jpg?v=20261129c") 52% 62% / cover no-repeat; }
 @media (max-width: 760px) { .etusivu .paakuva { background-position: 60% 50%; } }
 .etusivu .paakuva::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   /* yläreuna kiinteää tummaa (#1F2229) = sama kuin iPhonen kellon alue, liukuu kuvaan */
@@ -864,8 +864,9 @@ html:not(.kompakti) .etusivu .valikko { translate: 0 calc(var(--vy, 0) * -1px); 
 
 /* Puhelin: video koko alueelle ylhäältä asti, logo videon päällä; vain kapea häivytys yläreunassa */
 @media (max-width: 760px) {
-  .kansivideo { height: 100%; object-position: 60% 50%; }
-  .etusivu .paakuva { background-size: cover; background-position: 60% 50%; }
+  /* Puhelimella oma pystyvideo ja -kuva: talo kokonaan näkyvissä */
+  .kansivideo { height: 100%; object-position: 50% 50%; }
+  .etusivu .paakuva { background-image: url("../assets/images/kansikuva-mobiili.jpg?v=20261129c"); background-size: cover; background-position: 50% 50%; }
   .etusivu .paakuva::before { background: linear-gradient(180deg, #1F2229 0%, rgba(31, 34, 41, .55) 4%, rgba(31, 34, 41, .12) 11%,
     rgba(31, 34, 41, .05) 55%, rgba(31, 34, 41, .62) 100%); }
 }

@@ -56,7 +56,7 @@ if (!location.hash) {
   (() => {
     const video = document.querySelector('.kansivideo');
     if (!video || !matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const KESKI = 60, MATKA = 40;                    // object-position x: 60 % ± 40 % (20 %…100 %)
+    const KESKI = 50, MATKA = 50;                    // object-position x: 50 % ± 50 % (0 %…100 %)
     let tx = KESKI, x = KESKI, kaynnissa = false, lahto = null;
     const piirra = () => {
       x += (tx - x) * .12;                           // pehmeä seuranta
