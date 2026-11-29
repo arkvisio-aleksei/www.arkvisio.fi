@@ -42,6 +42,13 @@ if (!location.hash) {
       if (!auki && avaaPienena && avaaPienena()) return;
       asetaValikko(!auki);
     }));
+    // Napautus valikon ulkopuolelle sulkee sen. Napautus ei samalla avaa alla olevaa linkkiä tai kohdetta.
+    document.addEventListener('click', e => {
+      if (!valikko.classList.contains('auki') || valikko.contains(e.target) || e.target.closest('[aria-controls="valikko"]')) return;
+      if (!e.target.closest('.yla')) { e.preventDefault(); e.stopPropagation(); }
+      suljeValikko();
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && valikko.classList.contains('auki')) suljeValikko(); });
     valikko.addEventListener('click', e => {
       if (!e.target.closest('a')) return;
       // Etusivun iso palkki (kaikilla näytöillä): valikkoa ei suljeta erikseen, vaan se vierii paneelin mukana palkin taakse

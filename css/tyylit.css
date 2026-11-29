@@ -1541,6 +1541,10 @@ html.kartta-auki, html.kartta-auki body { background: var(--grafiitti); }
 .henkilo-yhteys { display: grid; gap: 4px; margin-top: 10px; padding-top: 12px; border-top: 1px solid #DAD5CC; }
 .henkilo-yhteys a { font: 400 14px/1.4 var(--fontti-teksti); color: var(--muste); text-decoration: none; overflow-wrap: anywhere; }
 .henkilo-yhteys a:hover { color: #B86F00; }
+/* Avoin paikka ("Ehkä sinä?"): katkoviivareuna ja kysymysmerkki kuvan paikalla */
+.henkilo.avoin { border-style: dashed; border-color: #C9C2B6; background: transparent; }
+.avoin-kuva { display: grid; place-items: center; background: #F1ECE3; }
+.avoin-kuva span { font: 400 clamp(64px, 7vw, 110px)/1 var(--fontti-otsikko); color: var(--vision-oranssi); }
 @media (max-width: 900px) {
   .yhteystiedot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .henkilot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
