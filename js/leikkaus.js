@@ -29,8 +29,8 @@ window.alustaLeikkaus = function () {
 
   // ---------- Värit: paperisävyt kuten hintalaskurin piirroksessa ----------
   const YLA = '#FFFFFF', ETU = '#F6F3EC', OIK = '#E3DDD1', SISA = '#FBFAF7', LATTIA = '#F3EFE7',
-    KATE = '#EFEAE1', KATE_O = '#DED7CA', PUU = '#EFE6D6', BETONI = 'url(#lk-betoni)', ERISTE = 'url(#lk-eriste)',
-    MAA = 'url(#lk-maa)', SORA = 'url(#lk-sora)', LAATTA = 'url(#lk-laatta)', LASI = '#C9CED3', RISKI = '#F3B45E', TUMMA = '#8E8A82';
+    KATE = '#EFEAE1', KATE_O = '#DED7CA', PUU = '#EFE6D6', BETONI = '#E6E1D8', ERISTE = '#F4EFE6',
+    SORA = '#ECE7DE', LAATTA = '#E9EDEE', LASI = '#C9CED3', RISKI = '#F3B45E', TUMMA = '#8E8A82';
 
   // ---------- Tila ----------
   const tila = { kohde: 'okt', vuosi: 'v79', perustus: 'laatta', kerrokset: '15', palvelut: ['kunto'] };
@@ -90,13 +90,21 @@ window.alustaLeikkaus = function () {
     const syva = d.perustus === 'kellari' ? 3.4 : 1.7;
     const hx = W * .36, hy = yc * .42;                                        // hormin paikka
 
-    // ---------- Maa ----------
-    const mR = 2.4;
-    poly([[-mR, -mR, 0], [W + mR, -mR, 0], [W + mR, yc, 0], [-mR, yc, 0]], LATTIA);
-    for (let x = -mR + 1; x < W + mR; x += 1) viiva([[x, -mR, 0], [x, yc, 0]], 'lk-ruudukko');
-    for (let y = -mR + 1; y < yc; y += 1) viiva([[-mR, y, 0], [W + mR, y, 0]], 'lk-ruudukko');
-    ruutu('y', yc, -mR, W + mR, -syva, 0, MAA, 'k');
-    ruutu('x', W + mR, -mR, yc, -syva, 0, MAA);
+    // ---------- Maa: pinta ja leikkaus ilman laatikkoa; häipyvät sivuilta ja alhaalta ----------
+    const mR = 3.2, mT = 1.6;
+    const gx0 = P(-mR, yc, 0)[0], gx1 = P(W + mR, yc, 0)[0], f = v => ((v - gx0) / (gx1 - gx0)).toFixed(3);
+    const gy0 = P(0, yc, 0)[1], gy1 = P(0, yc, -syva)[1];
+    osat.push(`<linearGradient id="lk-maa-h" gradientUnits="userSpaceOnUse" x1="${gx0.toFixed(1)}" y1="0" x2="${gx1.toFixed(1)}" y2="0">`
+      + `<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${f(P(-.5, yc, 0)[0])}" stop-color="#fff"/>`
+      + `<stop offset="${f(P(W + .5, yc, 0)[0])}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+      + `<linearGradient id="lk-maa-v" gradientUnits="userSpaceOnUse" x1="0" y1="${gy0.toFixed(1)}" x2="0" y2="${gy1.toFixed(1)}">`
+      + `<stop offset="0" stop-color="#E4DCCE"/><stop offset=".55" stop-color="#E4DCCE" stop-opacity=".6"/><stop offset="1" stop-color="#E4DCCE" stop-opacity="0"/></linearGradient>`
+      + `<mask id="lk-maa-maski" maskUnits="userSpaceOnUse" x="-9999" y="-9999" width="19999" height="19999"><rect x="-9999" y="-9999" width="19999" height="19999" fill="url(#lk-maa-h)"/></mask>`
+      + `<g mask="url(#lk-maa-maski)">`);
+    poly([[-mR, -mT, 0], [W + mR, -mT, 0], [W + mR, yc, 0], [-mR, yc, 0]], '#EEE9DF', 'maa');
+    ruutu('y', yc, -mR, W + mR, -syva, 0, 'url(#lk-maa-v)', 'maa');
+    viiva([[-mR, yc, 0], [W + mR, yc, 0]], 'lk-maanpinta');
+    osat.push('</g>');
 
     // ---------- Perustus ----------
     const anturat = (zAla, zYla, lev) => { laatikko(-.15, lev, 0, yc, zAla, zYla, { leik: BETONI }); laatikko(W - lev, W + .15, 0, yc, zAla, zYla, { leik: BETONI }); };
@@ -232,6 +240,9 @@ window.alustaLeikkaus = function () {
       }
       const ulko = [[-e, yc, ylaZ(0) - e * tn], [xr, yc, ylaZ(xr)], [W + e, yc, ylaZ(W) - e * tn]];
       const sisa = [[W + e, yc, zr(W) - e * tn], [xr, yc, zHarja], [-e, yc, zr(0) - e * tn]];
+      // Ulkoseinät jatkuvat katon alapintaan asti, jottei liitokseen jää koloa
+      poly([[0, yc, zt], [t, yc, zt], [t, yc, zr(t)], [0, yc, zr(0)]], ERISTE, 'k');
+      poly([[W - t, yc, zt], [W, yc, zt], [W, yc, zr(W)], [W - t, yc, zr(W - t)]], ERISTE, 'k');
       poly([...ulko, ...sisa], ullakko ? PUU : ERISTE, 'k');
       // Rivitalossa takaseinä on huoneistojen välinen palomuuri, joka jatkuu vesikattoon asti
       if (d.K === 'rivi') kohta('palomuuri', [W * .45, t, zf0 + .7]);
@@ -291,13 +302,6 @@ window.alustaLeikkaus = function () {
     <div class="lk-runko">
       <div class="lk-nayttamo">
         <svg class="lk-svg" role="img" aria-label="Talon leikkauskuva, jossa numeroidut tarkastuskohdat" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <pattern id="lk-maa" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F1ECE3"/><line x1="0" y1="0" x2="0" y2="7" stroke="#D6CEBF" stroke-width="1"/></pattern>
-            <pattern id="lk-sora" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#EEE9E0"/><circle cx="1.8" cy="1.8" r=".9" fill="#C9C0B1"/><circle cx="4.6" cy="4.4" r=".7" fill="#C9C0B1"/></pattern>
-            <pattern id="lk-eriste" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="5" fill="#FBF5E8"/><path d="M0 2.5Q2 0 4 2.5T8 2.5" fill="none" stroke="#DCCDB0" stroke-width=".7"/></pattern>
-            <pattern id="lk-betoni" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#E9E5DD"/><circle cx="2" cy="3" r=".7" fill="#CFC7B8"/><circle cx="6.5" cy="7" r=".5" fill="#CFC7B8"/><circle cx="7" cy="1.5" r=".4" fill="#CFC7B8"/></pattern>
-            <pattern id="lk-laatta" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#EEF1F2"/><path d="M0 0H5M0 0V5" stroke="#D3DADD" stroke-width=".6"/></pattern>
-          </defs>
           <g class="lk-malli"></g>
         </svg>
         <div class="lk-pisteet"></div>
