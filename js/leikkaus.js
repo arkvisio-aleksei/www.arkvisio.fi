@@ -96,7 +96,7 @@ window.alustaLeikkaus = function () {
     const hx = W * .36, hy = yc * .42;                                        // hormin paikka
 
     // ---------- Maa: pinta ja leikkaus ilman laatikkoa; häipyvät sivuilta ja alhaalta ----------
-    const mR = 3.2, mT = 1.6;
+    const mR = 3.2;
     const gx0 = P(-mR, yc, 0)[0], gx1 = P(W + mR, yc, 0)[0], f = v => ((v - gx0) / (gx1 - gx0)).toFixed(3);
     const gy0 = P(0, yc, 0)[1], gy1 = P(0, yc, -syva)[1];
     osat.push(`<linearGradient id="lk-maa-h" gradientUnits="userSpaceOnUse" x1="${gx0.toFixed(1)}" y1="0" x2="${gx1.toFixed(1)}" y2="0">`
@@ -106,7 +106,6 @@ window.alustaLeikkaus = function () {
       + `<stop offset="0" stop-color="#E4DCCE"/><stop offset=".55" stop-color="#E4DCCE" stop-opacity=".6"/><stop offset="1" stop-color="#E4DCCE" stop-opacity="0"/></linearGradient>`
       + `<mask id="lk-maa-maski" maskUnits="userSpaceOnUse" x="-9999" y="-9999" width="19999" height="19999"><rect x="-9999" y="-9999" width="19999" height="19999" fill="url(#lk-maa-h)"/></mask>`
       + `<g mask="url(#lk-maa-maski)">`);
-    poly([[-mR, -mT, 0], [W + mR, -mT, 0], [W + mR, yc, 0], [-mR, yc, 0]], '#EEE9DF', 'maa');
     ruutu('y', yc, -mR, W + mR, -syva, 0, 'url(#lk-maa-v)', 'maa');
     viiva([[-mR, yc, 0], [W + mR, yc, 0]], 'lk-maanpinta');
     osat.push('</g>');

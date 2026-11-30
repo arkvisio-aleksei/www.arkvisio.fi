@@ -1067,7 +1067,7 @@ html:has(.valikko.auki) .etusivu .palkkitausta { animation: none !important; -we
 .lk-valinnat { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-bottom: 14px; }
 .lk-ryhma { display: grid; gap: 6px; min-width: 0; }
 .lk-ryhma-nimi { font: 500 10px/1 var(--fontti-teksti); letter-spacing: .16em; text-transform: uppercase; color: var(--harmaa); }
-.lk-pillerit { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.lk-pillerit { display: flex; flex-wrap: wrap; gap: 6px; }
 .lk-pillerit::-webkit-scrollbar { display: none; }
 .lk-pilleri { flex: 0 0 auto; padding: 7px 12px; border: 1px solid #D6D0C6; border-radius: 999px; background: #FFF; color: var(--muste);
   font: 500 12px/1.2 var(--fontti-teksti); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
@@ -1123,8 +1123,6 @@ html:has(.valikko.auki) .etusivu .palkkitausta { animation: none !important; -we
   .leikkaus-johdanto { grid-template-columns: minmax(0, 1fr); }
   .lk-runko { grid-template-columns: minmax(0, 1fr); }
   .lk-valinnat { flex-wrap: nowrap; flex-direction: column; gap: 10px; }
-  .lk-pillerit { margin-inline: calc(-1 * var(--reuna)); padding-inline: var(--reuna);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--reuna), #000 calc(100% - 24px), transparent); }
   .lk-nayttamo { aspect-ratio: 1 / 1.02; }
   .lk-kortti { min-height: 0; padding: 18px; }
 }
