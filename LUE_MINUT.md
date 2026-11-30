@@ -13,6 +13,7 @@ Tavallinen HTML-sivusto. Ei asennuksia eikä työkaluja: avaa `index.html` selai
 | `css/tyylit.css` | Kaikki tyylit. **Brändin värit, fontit ja mitat ovat tiedoston alussa muuttujina.** |
 | `js/kartta.js` | Maapallo, kohteiden ryhmittely ja zoomaus |
 | `js/sivu.js` | Etusivun suodattimet ja hankelaskuri |
+| `js/kollaasi.js` | Etusivun liukuva kohdekollaasi. Kuvat tulevat `data/referenssit.js`:stä; jokaiselle kohdekuvalle tarvitaan pieni versio `<nimi>-560-web.jpg` (560 px leveä) isomman kuvan viereen. Sarakkeiden nopeudet: `AJAT` tiedoston alussa |
 | `js/valikko.js` | Mobiilivalikko (kaikilla sivuilla) |
 | `js/laskuri.js`, `js/ikonit.js`, `js/akso.js` | Palvelusivujen hintalaskuri, kuvakkeet ja aksonometriapiirros, joka muuttuu valintojen mukaan |
 | `js/vendor/` | Valmiit kirjastot (d3, topojson) – ei muokata |

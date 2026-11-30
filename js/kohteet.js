@@ -121,6 +121,13 @@
     ikkuna.scrollTop = 0;
     ikkuna.querySelector('[data-ikkuna-sisalto]').focus();
   });
+  // Etusivun kollaasista tultaessa (kohteet.html#<kuvan nimi>) avataan kohteen ikkuna
+  const tullut = decodeURIComponent(location.hash.slice(1));
+  if (tullut) {
+    const i = kohteet.findIndex(k => k.kuva && k.kuva.split('/').pop() === tullut + '-web.jpg');
+    const b = i >= 0 && document.querySelector(`[data-avaa="${i}"]`);
+    if (b) { b.click(); history.replaceState(null, '', location.pathname); }
+  }
   if (ikkuna) {
     ikkuna.addEventListener('click', e => { if (e.target === ikkuna || e.target.closest('[data-sulje]')) ikkuna.close(); });
   }
