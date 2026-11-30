@@ -1484,10 +1484,12 @@ html.kartta-auki, html.kartta-auki body { background: var(--grafiitti); }
 /* Kohdeikkuna */
 .ref-ikkuna { width: min(1100px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 22px; background: #FBFAF7; color: var(--muste); overflow: auto; }
 .ref-ikkuna::backdrop { background: rgba(20, 22, 27, .72); }
-.ref-ikkuna[open] { animation: ref-ikkuna-auki .45s cubic-bezier(.2, .8, .2, 1); }
-@keyframes ref-ikkuna-auki { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
-.ref-ikkuna-runko { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; outline: none; }
-.ref-ikkuna-kuva { position: relative; aspect-ratio: 16 / 10; background: #F7F4EE; }
+.ref-ikkuna[open] { animation: ref-ikkuna-auki .3s ease-out; }
+@keyframes ref-ikkuna-auki { from { opacity: 0; } to { opacity: 1; } }
+/* Kuva täyttää koko korkeuden: vähintään 16:10, ja jos teksti on korkeampi, kuva venyy sen mittaiseksi */
+.ref-ikkuna-runko { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: stretch; outline: none; }
+.ref-ikkuna-kuva { position: relative; overflow: hidden; background: #F7F4EE; }
+.ref-ikkuna-kuva::before { content: ""; display: block; padding-top: 62.5%; }
 .ref-ikkuna-kuva img, .ref-ikkuna-kuva .ref-piirros { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ref-ikkuna-teksti { display: grid; align-content: start; justify-items: start; gap: 14px; padding: clamp(28px, 3.4vw, 48px); }
 .ref-ikkuna-teksti h2 { font-size: clamp(34px, 3.4vw, 52px); color: var(--muste); }
@@ -1504,7 +1506,6 @@ html.kartta-auki, html.kartta-auki body { background: var(--grafiitti); }
   .ref-kortti { grid-column: span 1; }
   .ref-kortti .ref-kuva, .ref-kortti.pieni .ref-kuva { height: auto; aspect-ratio: 3 / 2; }
   .ref-ikkuna-runko { grid-template-columns: minmax(0, 1fr); }
-  .ref-ikkuna-kuva { aspect-ratio: 16 / 10; }
 }
 @media (max-width: 600px) {
   .ref-ruudukko { grid-template-columns: minmax(0, 1fr); }

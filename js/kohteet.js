@@ -118,6 +118,7 @@
       </div>`;
     piirraKuvat(ikkuna);
     ikkuna.showModal();
+    ikkuna.scrollTop = 0;
     ikkuna.querySelector('[data-ikkuna-sisalto]').focus();
   });
   if (ikkuna) {
