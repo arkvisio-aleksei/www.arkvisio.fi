@@ -19,6 +19,7 @@ Tavallinen HTML-sivusto. Ei asennuksia eikä työkaluja: avaa `index.html` selai
 | `data/kohteet.js` | **Kohteet – tätä muokataan, kun lisätään referenssi** |
 | `data/hinnasto.js` | **Tuntihinnat ja laskureiden tuntiarviot – tätä muokataan, kun hinnasto muuttuu** |
 | `data/kartta-data.js` | Maiden rajat (Natural Earth) – ei muokata |
+| `data/kartta-suomi.js` | Suomen tarkka kartta: rantaviiva, järvet, kuntarajat sekä kuntien ja kaupunginosien nimet (Tilastokeskus CC BY 4.0, Natural Earth). Ladataan vasta lähennettäessä – ei muokata |
 | `assets/logo/` | Logot |
 | `assets/images/` | Kuvat. `hero.jpg` = etusivun pääkuva (lisää sen jälkeen `index.html`:ssä `paakuva-kuva`-elementille luokka `kuvalla`) |
 | `design/suunnat.html` | Vanha visuaalisten suuntien vertailu (ei osa sivustoa) |
@@ -63,6 +64,7 @@ Muista pilkku jokaisen rivin perään. Jos kartta tai lista katoaa tallennuksen 
 
 - Lähekkäiset kohteet yhdistyvät ryhmäksi, jossa näkyy kohteiden määrä. Renkaan värit kertovat tyyppien osuudet.
 - Ryhmää klikkaamalla kartta lähentää. Lähimmillään näkyy noin kaupunginosan kokoinen alue.
+- Lähennettäessä kartalle tulevat tarkka rantaviiva, järvet ja kuntarajat, sitten kuntien nimet ja lopuksi kaupunginosien nimet (postinumeroalueiden mukaan). Katuja ei näytetä, joten yksittäistä taloa ei voi paikantaa kartasta.
 - Zoomaus: hiiren rulla tai kahden sormen nipistys puhelimella (kun karttaa on ensin napautettu). Avauslennon jälkeen Suomi-näkymä on kaukaisin näkymä; kun karttaa ei voi loitontaa enempää, rulla vierittää sivua.
 - **Kuormitustesti:** `index.html?testi=1000` näyttää 1000 satunnaista testikohdetta Suomessa. Luvun voi vaihtaa. Ei vaikuta oikeisiin kohteisiin.
 

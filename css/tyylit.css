@@ -264,6 +264,7 @@ main, .alatunniste { position: relative; z-index: 1; }
   font: 500 13px/1.4 var(--fontti-teksti); padding: 8px 12px; border-radius: var(--pyoristys); white-space: nowrap; max-width: 280px;
 }
 .kartta-vihje small { display: block; color: #62656C; font-weight: 400; }
+.kartta-lahde { position: absolute; right: 12px; bottom: 8px; margin: 0; font-size: 9.5px; letter-spacing: .02em; color: rgba(244, 241, 236, .32); pointer-events: none; }
 .kartta-vihje ul { margin: 6px 0 0; padding: 0; list-style: none; white-space: normal; }
 .kartta-ohjaimet { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 2; }
 .kartta-ohjaimet button {
