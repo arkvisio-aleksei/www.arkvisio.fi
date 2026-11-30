@@ -114,24 +114,24 @@ window.alustaLeikkaus = function () {
       laatikko(-.25, W + .25, 0, yc, zb - .65, zb - .3, { leik: SORA });
       anturat(zb - .3, zb, t + .35);
       laatikko(0, W, 0, yc, zb - .3, zb, { leik: BETONI, yla: LATTIA });
-      laatikko(0, t, 0, yc, zb, zf0 - .3, { leik: BETONI, oik: SISA });
-      laatikko(t, W - t, 0, t, zb, zf0 - .3, { leik: BETONI, etu: SISA });
+      laatikko(0, t, 0, yc, zb, zf0, { leik: BETONI, oik: SISA });
+      laatikko(t, W - t, 0, t, zb, zf0, { leik: BETONI, etu: SISA });
       // Lämmityskattila ja hyllyt kellarissa
       laatikko(t + .3, t + 1.2, yc - 2.2, yc - 1.4, zb, zb + 1.7, { leik: '#ECE7DE' });
       laatikko(W * .5, W * .5 + 2.2, t, t + .45, zb, zb + 1.9, { leik: PUU });
-      laatikko(W - t, W, 0, yc, zb, zf0 - .3, { leik: BETONI });
-      laatikko(0, W, 0, yc, zf0 - .3, zf0, { leik: BETONI, yla: LATTIA });
+      laatikko(t, W - t, t, yc, zf0 - .3, zf0, { leik: BETONI, yla: LATTIA, oik: null });
+      laatikko(W - t, W, 0, yc, zb, zf0, { leik: BETONI });
       pohja = zb - .5;
       kohta('alapohja', [W * .3, yc - .3, zb + 1.5]);
       kohta('energia', [t + .75, yc - 1.4, zb + 1.1]);
     } else if (d.perustus === 'rossi') {
       anturat(-1.2, -.9, t + .3);
       laatikko(t, W - t, 0, yc, -.45, -.2, { leik: SORA, yla: '#EAE4D8' });
-      laatikko(0, t, 0, yc, -.9, zf0 - .3, { leik: BETONI, oik: SISA });
-      laatikko(t, W - t, 0, t, -.2, zf0 - .3, { leik: BETONI, etu: SISA });
-      laatikko(W - t, W, 0, yc, -.9, zf0 - .3, { leik: BETONI });
+      laatikko(0, t, 0, yc, -.9, zf0, { leik: BETONI, oik: SISA });
+      laatikko(t, W - t, 0, t, -.2, zf0, { leik: BETONI, etu: SISA });
+      laatikko(t, W - t, t, yc, zf0 - .3, zf0, { leik: ERISTE, yla: LATTIA, oik: null });
+      laatikko(W - t, W, 0, yc, -.9, zf0, { leik: BETONI });
       for (let y = .8; y < yc - .6; y += 2.4) ruutu('x', W, y, y + .45, .3, .5, TUMMA);         // tuuletusaukot
-      laatikko(0, W, 0, yc, zf0 - .3, zf0, { leik: ERISTE, yla: LATTIA });
       pohja = -1.05;
       kohta('alapohja', [W * .5, yc - .2, .15]);
     } else {
@@ -152,13 +152,14 @@ window.alustaLeikkaus = function () {
 
     // ---------- Kerrokset ----------
     let markaP = null, asbP = null, tekP = null;
+    // Ulkoseinät ovat yhtenäisiä alimmasta lattiasta yläpohjaan; välipohjat ovat seinien välissä,
+    // jotta julkisivuun ja leikkauspintaan ei tule kerrosten saumaviivoja.
+    const sz0 = d.vale ? .05 : tasot[0].z, sz1 = d.K === 'yhtio' ? zt + .55 : zt;
+    laatikko(0, t, 0, yc, sz0, sz1, { leik: ERISTE, oik: SISA });
+    laatikko(t, W - t, 0, t, sz0, sz1, { leik: ERISTE, etu: SISA });
     tasot.forEach(({ z, h }, i) => {
       const katto15 = d.kerr === '15' && i === N - 1;
       const z1 = z + h;
-      // Vasen seinä ja takaseinä (sisäpinnat näkyvät leikkauksen läpi)
-      const wz0 = i === 0 && d.vale ? .05 : z;
-      laatikko(0, t, 0, yc, wz0, z1, { leik: ERISTE, oik: SISA });
-      laatikko(t, W - t, 0, t, wz0, z1, { leik: ERISTE, etu: SISA });
       if (!katto15) [W * .28, W * .62].forEach(x => ruutu('y', t, x - .6, x + .6, z + .9, z + 2.15, LASI));
       // Hormi ja tulisija
       if (d.hormi) {
@@ -180,20 +181,23 @@ window.alustaLeikkaus = function () {
         // Tekninen tila lähellä leikkauspintaa, jotta se ei jää yläpohjan taakse
         if (d.perustus !== 'kellari') { const xa = W * .46, ya = yc - 3.4, yb2 = yc - 2.7; laatikko(xa, xa + .8, ya, yb2, z, z + 1.5, { leik: '#ECE7DE' }); tekP = [xa + .4, yb2, z + 1.0]; }
       }
-      // Oikea ulkoseinä ikkunoineen ja välipohja seuraavaan kerrokseen
-      laatikko(W - t, W, 0, yc, wz0, z1, { leik: ERISTE });
-      if (!katto15) [yc * .28, yc * .72].forEach(y => ruutu('x', W, y - .6, y + .6, z + .9, z + 2.15, LASI));
-      if (i === 0 && d.vale) {
-        laatikko(W - t + .04, W - .04, 0, yc, .05, .2, { leik: RISKI, oik: RISKI, yla: RISKI });     // alajuoksu lattiapinnan alapuolella
-        ruutu('x', W + .05, 0, yc, 0, zf0, '#E4DFD6');                                             // valesokkelin ohut levy
-        kohta('vale', [W - t / 2, yc, .14]);
-      }
+      // Välipohja seuraavaan kerrokseen
+      if (i < N - 1) laatikko(t, W - t, t, yc, z1, z1 + VALI, { leik: d.K === 'yhtio' ? BETONI : ERISTE, yla: LATTIA, oik: null });
+    });
+    // Oikea ulkoseinä yhtenä kappaleena, sitten ikkunat ja parvekkeet kerroksittain
+    laatikko(W - t, W, 0, yc, sz0, sz1, { leik: ERISTE });
+    tasot.forEach(({ z }, i) => {
+      if (!(d.kerr === '15' && i === N - 1)) [yc * .28, yc * .72].forEach(y => ruutu('x', W, y - .6, y + .6, z + .9, z + 2.15, LASI));
       if (d.K === 'yhtio' && i > 0) {
         laatikko(W, W + 1.4, yc * .25, yc * .25 + 2.6, z - .25, z - .05, { leik: BETONI });
         ruutu('x', W + 1.4, yc * .25, yc * .25 + 2.6, z - .05, z + 1.0, 'rgba(201, 206, 211, .55)');
       }
-      if (i < N - 1) laatikko(0, W, 0, yc, z1, z1 + VALI, { leik: d.K === 'yhtio' ? BETONI : ERISTE, yla: LATTIA });
     });
+    if (d.vale) {
+      laatikko(W - t + .04, W - .04, 0, yc, .05, .2, { leik: RISKI, oik: RISKI, yla: RISKI });     // alajuoksu lattiapinnan alapuolella
+      ruutu('x', W + .05, 0, yc, 0, zf0, '#E4DFD6');                                             // valesokkelin ohut levy
+      kohta('vale', [W - t / 2, yc, .14]);
+    }
     if (d.K === 'yhtio') kohta('julkisivu', [W + .7, yc * .25 + 1.3, tasot[2].z]);
     kohta('ulkoseina', [t / 2, yc, zf0 + 1.6]);          // vasemman ulkoseinän leikkauspinta
     kohta('markatila', markaP);
@@ -203,7 +207,7 @@ window.alustaLeikkaus = function () {
     // ---------- Yläpohja ja vesikatto ----------
     let katonHuippu = zt;
     if (d.K === 'yhtio') {
-      laatikko(0, W, 0, yc, zt, zt + .55, { leik: ERISTE, yla: KATE });
+      laatikko(t, W - t, t, yc, zt, zt + .55, { leik: ERISTE, yla: KATE, oik: null });
       laatikko(0, .3, 0, yc, zt + .55, zt + .95, { leik: BETONI });
       laatikko(.3, W - .3, 0, .3, zt + .55, zt + .95, { leik: BETONI });
       laatikko(W * .35, W * .35 + 2.6, 1.2, 3.6, zt + .55, zt + 2.5, { leik: '#ECE7DE' });              // konehuone
