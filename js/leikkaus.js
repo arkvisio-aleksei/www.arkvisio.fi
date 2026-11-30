@@ -113,7 +113,7 @@ window.alustaLeikkaus = function () {
 
     // ---------- Perustus ----------
     const anturat = (zAla, zYla, lev) => { laatikko(-.15, lev, 0, yc, zAla, zYla, { leik: BETONI }); laatikko(W - lev, W + .15, 0, yc, zAla, zYla, { leik: BETONI }); };
-    let pohja;
+    let pohja;   // anturan alapinta
     if (d.perustus === 'kellari') {
       const zb = -2.45;
       laatikko(-.25, W + .25, 0, yc, zb - .65, zb - .3, { leik: SORA });
@@ -126,7 +126,7 @@ window.alustaLeikkaus = function () {
       laatikko(W * .5, W * .5 + 2.2, t, t + .45, zb, zb + 1.9, { leik: PUU });
       laatikko(t, W - t, t, yc, zf0 - .3, zf0, { leik: BETONI, yla: LATTIA, oik: null });
       laatikko(W - t, W, 0, yc, zb, zf0, { leik: BETONI });
-      pohja = zb - .5;
+      pohja = zb - .3;
       kohta('alapohja', [W * .3, yc - .3, zb + 1.5]);
       kohta('energia', [t + .75, yc - 1.4, zb + 1.1]);
     } else if (d.perustus === 'rossi') {
@@ -137,7 +137,7 @@ window.alustaLeikkaus = function () {
       laatikko(t, W - t, t, yc, zf0 - .3, zf0, { leik: ERISTE, yla: LATTIA, oik: null });
       laatikko(W - t, W, 0, yc, -.9, zf0, { leik: BETONI });
       for (let y = .8; y < yc - .6; y += 2.4) ruutu('x', W, y, y + .45, .3, .5, TUMMA);         // tuuletusaukot
-      pohja = -1.05;
+      pohja = -1.2;
       kohta('alapohja', [W * .5, yc - .2, .15]);
     } else {
       laatikko(-.1, W + .1, 0, yc, -.75, -.45, { leik: SORA });
@@ -148,12 +148,13 @@ window.alustaLeikkaus = function () {
       laatikko(t, W - t, 0, yc, -.45, -.15, { leik: SORA, yla: null });
       laatikko(t, W - t, 0, yc, -.15, .15, { leik: ERISTE, yla: null });
       laatikko(t, W - t, 0, yc, .15, zf0, { leik: BETONI, yla: LATTIA });
-      pohja = -.75;
+      pohja = -.9;
       kohta('alapohja', [W * .45, yc, .3]);
     }
-    // Salaojaputket perustusten vieressä
-    [-.45, W + .45].forEach(x => { const c = P(x, yc, pohja + .05); laajenna([[x, yc, pohja]]); osat.push(`<circle class="lk-salaoja" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(.14 * M).toFixed(1)}"/>`); });
-    kohta('salaoja', [-.45, yc, pohja + .05]);
+    // Salaojaputket anturoiden vieressä: putken yläpinta anturan alapinnan tasolla tai alempana
+    const so = pohja - .14 - .03;
+    [-.45, W + .45].forEach(x => { const c = P(x, yc, so); laajenna([[x, yc, so - .14]]); osat.push(`<circle class="lk-salaoja" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(.14 * M).toFixed(1)}"/>`); });
+    kohta('salaoja', [-.45, yc, so]);
 
     // ---------- Kerrokset ----------
     let markaP = null, asbP = null, tekP = null;
