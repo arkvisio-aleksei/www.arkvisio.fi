@@ -138,7 +138,7 @@ window.luoKartta = function (juuri, asetukset = {}) {
   // Tarkka Suomi (rantaviiva, järvet, kuntarajat, kuntien ja kaupunginosien nimet):
   // data/kartta-suomi.js ladataan taustalla vasta, kun karttaa lähennetään.
   const TARKKA_K = 14;
-  let tarkka = null, tarkkaLataus = false;
+  let tarkkaData = null, tarkkaLataus = false;
   const pura = r => { const ulos = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; ulos.push([x / 1e4, y / 1e4]); } return ulos; };
   function rakennaTarkka(S) {
     const alueiksi = lista => osiin(lista.map(p => ({ geometry: { type: 'Polygon', coordinates: p.map(pura) } })));
@@ -157,7 +157,7 @@ window.luoKartta = function (juuri, asetukset = {}) {
     tarkkaLataus = true;
     const valmis = () => {
       if (!window.KARTTA_SUOMI) return;
-      const tee = () => { try { tarkka = rakennaTarkka(window.KARTTA_SUOMI); piirra(); } catch (e) { console.error(e); } };
+      const tee = () => { try { tarkkaData = rakennaTarkka(window.KARTTA_SUOMI); piirra(); } catch (e) { console.error(e); } };
       if ('requestIdleCallback' in window) requestIdleCallback(tee, { timeout: 700 }); else setTimeout(tee, 0);
     };
     if (window.KARTTA_SUOMI) return valmis();
@@ -321,17 +321,17 @@ window.luoKartta = function (juuri, asetukset = {}) {
       ctx.beginPath(); polku(rajatMaailma); ctx.strokeStyle = TYYLI.rajat; ctx.lineWidth = .5; ctx.stroke();
     }
     if (k > TARKKA_K * .5) lataaTarkka();
-    const T = k > TARKKA_K && tarkka;
-    ctx.beginPath(); piirraOsat(T ? tarkka.maa : osatSuomi, t); ctx.fillStyle = TYYLI.suomi; ctx.fill();
+    const T = k > TARKKA_K && tarkkaData;
+    ctx.beginPath(); piirraOsat(T ? tarkkaData.maa : osatSuomi, t); ctx.fillStyle = TYYLI.suomi; ctx.fill();
     if (T) {
       // Järvet ja kuntarajat. Rantaviivan oranssi hiipuu lähennettäessä, ettei saaristo peity viivoihin.
       ctx.save(); ctx.globalAlpha = Math.max(.35, Math.min(1, 1.25 - Math.log10(k) * .4));
       ctx.strokeStyle = TYYLI.suomiReuna; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
-      ctx.beginPath(); piirraOsat(tarkka.jarvet, t); ctx.fillStyle = TYYLI.meri; ctx.fill();
+      ctx.beginPath(); piirraOsat(tarkkaData.jarvet, t); ctx.fillStyle = TYYLI.meri; ctx.fill();
       ctx.strokeStyle = TYYLI.jarviReuna; ctx.lineWidth = .7; ctx.stroke();
       if (k > 22) {
         ctx.beginPath();
-        for (const v of tarkka.viivat) if (laatikkoNakyy(v)) polku({ type: 'LineString', coordinates: v.pisteet });
+        for (const v of tarkkaData.viivat) if (laatikkoNakyy(v)) polku({ type: 'LineString', coordinates: v.pisteet });
         ctx.setLineDash([3, 3]); ctx.strokeStyle = TYYLI.kuntaraja; ctx.lineWidth = .8; ctx.stroke(); ctx.setLineDash([]);
       }
     } else {
@@ -386,9 +386,9 @@ window.luoKartta = function (juuri, asetukset = {}) {
       ctx.fillText(nimi, x + 7, y);
     }
     // Kuntien ja kaupunginosien nimet (tarkka data): keskitetty teksti ilman pistettä.
-    if (!(k > TARKKA_K && tarkka)) return;
+    if (!(k > TARKKA_K && tarkkaData)) return;
     ctx.textAlign = 'center';
-    for (const n of tarkka.nimet) {
+    for (const n of tarkkaData.nimet) {
       if (k < n.raja) continue;
       const [lon, lat] = n.piste;
       if (Math.abs(lat - keski[1]) > 6 || Math.abs(lon - keski[0]) > 12 || !nakyy(n.piste)) continue;
