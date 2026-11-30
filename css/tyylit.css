@@ -1638,6 +1638,21 @@ html.kartta-auki, html.kartta-auki body { background: var(--grafiitti); }
 .palvelukortti h3 { color: #F4F1EC; }
 .palvelukortti p { color: #A9ACB3; }
 .palvelukortti { justify-items: center; text-align: center; }
+/* Väliviivat katkoviivoina, reunoille jää rako */
+.palvelukortit { gap: 0; background: #1F2229; }
+.palvelukortti { position: relative; }
+.palvelukortti::before, .palvelukortti::after { content: ""; position: absolute; pointer-events: none; }
+.palvelukortti::before { top: 0; left: 28px; right: 28px; border-top: 1px dashed #4A505B; }
+.palvelukortti::after { left: 0; top: 28px; bottom: 28px; border-left: 1px dashed #4A505B; }
+.palvelukortti:nth-child(-n+3)::before, .palvelukortti:nth-child(3n+1)::after { display: none; }
+@media (max-width: 900px) {
+  .palvelukortti:nth-child(n)::before, .palvelukortti:nth-child(n)::after { display: block; }
+  .palvelukortti:nth-child(-n+2)::before, .palvelukortti:nth-child(2n+1)::after { display: none; }
+}
+@media (max-width: 600px) {
+  .palvelukortti:nth-child(n)::before { display: block; }
+  .palvelukortti:first-child::before, .palvelukortti:nth-child(n)::after { display: none; }
+}
 
 /* Alasivujen johdanto ilman lukuja */
 .intro { grid-template-columns: minmax(0, 1fr); }
