@@ -1748,6 +1748,8 @@ html[data-siirto="taakse"]::view-transition-new(root) { animation-name: hihna-si
 .lk-nayttamo { align-self: start; }
 /* Kiinteä leikkauspiirros */
 .lk-malli polygon.maa { stroke: none; }
+.lk-malli .lk-leik-reuna polygon { stroke: #2B2E35; stroke-opacity: .8; stroke-width: 2.4; }
+.lk-malli .lk-leik-tayte polygon { stroke-opacity: 1; stroke-width: .7; }
 .lk-malli polyline.lk-maanpinta { fill: none; stroke: #8E8A82; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .lk-malli .lk-salaoja { fill: #FFFFFF; stroke: #2B2E35; stroke-width: .8; vector-effect: non-scaling-stroke; }
 .lk-nayttamo { cursor: default; }

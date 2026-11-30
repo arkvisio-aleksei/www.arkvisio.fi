@@ -30,7 +30,7 @@ window.alustaLeikkaus = function () {
   // ---------- Värit: paperisävyt kuten hintalaskurin piirroksessa ----------
   const YLA = '#FFFFFF', ETU = '#F6F3EC', OIK = '#E3DDD1', SISA = '#FBFAF7', LATTIA = '#F3EFE7',
     KATE = '#EFEAE1', KATE_O = '#DED7CA', PUU = '#EFE6D6', BETONI = '#E6E1D8', ERISTE = '#F4EFE6',
-    SORA = '#ECE7DE', LAATTA = '#E9EDEE', LASI = '#C9CED3', RISKI = '#F3B45E', TUMMA = '#8E8A82';
+    SORA = '#ECE7DE', LAATTA = '#E9EDEE', KUORI = '#F3EEE5', LASI = '#C9CED3', RISKI = '#F3B45E', TUMMA = '#8E8A82';
 
   // ---------- Tila ----------
   const tila = { kohde: 'okt', vuosi: 'v79', perustus: 'laatta', kerrokset: '15', palvelut: ['kunto'] };
@@ -63,7 +63,12 @@ window.alustaLeikkaus = function () {
     const osat = [], kohdat = {};
     let rajat = [Infinity, Infinity, -Infinity, -Infinity];
     const laajenna = pts => pts.forEach(p => { const q = P(...p); rajat = [Math.min(rajat[0], q[0]), Math.min(rajat[1], q[1]), Math.max(rajat[2], q[0]), Math.max(rajat[3], q[1])]; });
-    const poly = (pts, fill, cls = '') => { laajenna(pts); osat.push(`<polygon${cls ? ` class="${cls}"` : ''} fill="${fill}" points="${pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`); };
+    // Leikkauspinnat (y = yc) kerätään erikseen ja piirretään lopuksi yhtenä kappaleena:
+    // ensin paksu reunaviiva, sitten täyttö ilman viivaa. Näin näkyvät vain kuoren ulko- ja sisäreunat.
+    const leik = [];
+    const poly = (pts, fill, cls = '') => { laajenna(pts);
+      if (cls === 'k') { leik.push([pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' '), fill === RISKI ? RISKI : KUORI]); return; }
+      osat.push(`<polygon${cls ? ` class="${cls}"` : ''} fill="${fill}" points="${pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`); };
     const viiva = (pts, cls) => { laajenna(pts); osat.push(`<polyline class="${cls}" points="${pts.map(p => P(...p).map(v => v.toFixed(1)).join(',')).join(' ')}"/>`); };
     // Laatikko leikattuna tasoon y = yc. f = { yla, oik, etu, leik } (leik = leikkauspinnan täyttö)
     const laatikko = (x0, x1, y0, y1, z0, z1, f = {}) => {
@@ -71,7 +76,7 @@ window.alustaLeikkaus = function () {
       if (x1 - x0 < .005 || y1 - y0 < .005 || z1 - z0 < .005) return;
       const leikattu = y1 >= yc - 1e-6;
       const etu = leikattu ? (f.leik || f.etu || ETU) : (f.etu || ETU);
-      if (etu) poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], etu, leikattu && f.leik ? 'k' : '');
+      if (etu) poly([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], etu, leikattu ? 'k' : '');
       if (f.oik !== null) poly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], f.oik || OIK);
       if (f.yla !== null) poly([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], f.yla || YLA);
     };
@@ -255,6 +260,8 @@ window.alustaLeikkaus = function () {
       kohta('ylapohja', ullakko ? [W * .3, yc, zt + .2] : [W * .2, yc, zr(W * .2) + rt / 2]);
     }
     if (!kohdat.iv) kohta('iv', [hx + .3, hy + .3, katonHuippu]);
+    osat.push(`<g class="lk-leik-reuna">${leik.map(([p]) => `<polygon fill="${KUORI}" points="${p}"/>`).join('')}</g>`
+      + `<g class="lk-leik-tayte">${leik.map(([p, v]) => `<polygon fill="${v}" style="stroke:${v}" points="${p}"/>`).join('')}</g>`);
     return { svg: osat.join(''), rajat, kohdat };
   }
 
