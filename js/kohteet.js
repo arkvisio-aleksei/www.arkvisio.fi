@@ -129,6 +129,16 @@
     if (b) { b.click(); history.replaceState(null, '', location.pathname); }
   }
   if (ikkuna) {
-    ikkuna.addEventListener('click', e => { if (e.target === ikkuna || e.target.closest('[data-sulje]')) ikkuna.close(); });
+    // Sulkeutuminen animoidaan (.sulkeutuu), sitten ikkuna suljetaan oikeasti
+    const sulje = () => {
+      if (!ikkuna.open || ikkuna.classList.contains('sulkeutuu')) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { ikkuna.close(); return; }
+      ikkuna.classList.add('sulkeutuu');
+      const valmis = () => { ikkuna.classList.remove('sulkeutuu'); ikkuna.close(); };
+      ikkuna.addEventListener('animationend', e => { if (e.target === ikkuna) valmis(); }, { once: true });
+      setTimeout(() => { if (ikkuna.classList.contains('sulkeutuu')) valmis(); }, 400);
+    };
+    ikkuna.addEventListener('click', e => { if (e.target === ikkuna || e.target.closest('[data-sulje]')) sulje(); });
+    ikkuna.addEventListener('cancel', e => { e.preventDefault(); sulje(); });
   }
 })();
