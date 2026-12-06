@@ -167,11 +167,20 @@ window.luoKartta = function (juuri, asetukset = {}) {
   }
 
   // Karkein taso, jonka toleranssi on alle pikselin.
+  // Liikkeen aikana (veto, nipistys, lento, rulla) käytetään yhtä tasoa karkeampaa versiota ja
+  // kevyempää projektiota; kun liike pysähtyy, kuva piirretään vielä kerran täydellä tarkkuudella.
   function taso() {
     const astettaPerPx = (180 / Math.PI) / (sade * k);
     let i = 0;
     while (i < TASOT.length - 1 && TASOT[i + 1] < astettaPerPx * .8) i++;
-    return i;
+    return liikkeessa() ? Math.min(TASOT.length - 1, i + 1) : i;
+  }
+  let liikeAsti = 0, tarkennus = 0;
+  const liikkeessa = () => !!animaatio || !!veto || !!nipistys || performance.now() < liikeAsti;
+  // Rulla: merkitään hetkeksi liikkeeksi ja tarkennetaan, kun rullaus on loppunut.
+  function liikahdus() {
+    liikeAsti = performance.now() + 160;
+    clearTimeout(tarkennus); tarkennus = setTimeout(piirra, 180);
   }
   // Onko lon/lat-laatikko näkyvissä? (nakyvaSade lasketaan kerran kuvaa kohden)
   let nakyvaSade = Math.PI;
@@ -244,12 +253,16 @@ window.luoKartta = function (juuri, asetukset = {}) {
   let rajaX = 0, rajaY = 0, rajaO = 0;  // taustatilassa: kartta häipyy näiden vasemmalla/yläpuolella/oikealla
   let k = NAKYMA_MAAILMA.k, keski = NAKYMA_MAAILMA.keski.slice();
   let osumat = [], animaatio = null, valittu = null, aktiivinen = false;
+  let veto = null, nipistys = null;   // käynnissä oleva veto / kahden sormen nipistys
 
   // Näkyvän alueen säde pikseleinä kartan keskeltä.
   // Kortti- ja ikkunatilassa koko suorakaide näkyy, joten säde ulottuu kulmiin asti.
   const nakyvaAlue = () => tausta ? Math.hypot(w, h) : haivytys ? Math.max(rx, ry) : kortti ? Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) : sade;
 
-  const asetaProj = () => proj.translate([cx, cy]).scale(sade * k).rotate([-keski[0], -keski[1]]).clipExtent([[-2, -2], [w + 2, h + 2]]);
+  // Kaarien tihennys (precision) tarvitaan vain kaukaa, kun pallon kaarevuus näkyy. Lähellä kartta on
+  // käytännössä tasainen, joten tihennys jätetään pois (suurin yksittäinen säästö piirrossa).
+  const asetaProj = () => proj.translate([cx, cy]).scale(sade * k).rotate([-keski[0], -keski[1]]).clipExtent([[-2, -2], [w + 2, h + 2]])
+    .precision(k > 10 ? 0 : liikkeessa() ? 2 : .7);
 
   function koko() {
     // Taustatilassa kangas on koko pääkuvan kokoinen, joten tarkkuutta rajataan sujuvuuden vuoksi.
@@ -388,10 +401,13 @@ window.luoKartta = function (juuri, asetukset = {}) {
     // Kuntien ja kaupunginosien nimet (tarkka data): keskitetty teksti ilman pistettä.
     if (!(k > TARKKA_K && tarkkaData)) return;
     ctx.textAlign = 'center';
+    // Karkea rajaus asteina: vain näkyvä alue (+ vähän vara), ei koko 12°×24° aluetta joka kuvalla
+    const asteet = (180 / Math.PI) * nakyvaAlue() / (sade * k) * 1.2;
+    const nimiLat = Math.min(6, asteet), nimiLon = Math.min(12, asteet / Math.max(.2, Math.cos(keski[1] * Math.PI / 180)));
     for (const n of tarkkaData.nimet) {
       if (k < n.raja) continue;
       const [lon, lat] = n.piste;
-      if (Math.abs(lat - keski[1]) > 6 || Math.abs(lon - keski[0]) > 12 || !nakyy(n.piste)) continue;
+      if (Math.abs(lat - keski[1]) > nimiLat || Math.abs(lon - keski[0]) > nimiLon || !nakyy(n.piste)) continue;
       const [x, y] = proj(n.piste);
       if (x < -50 || y < -20 || x > w + 50 || y > h + 20) continue;
       ctx.font = n.kunta ? `500 11px ${FONTTI}` : `400 10.5px ${FONTTI}`;
@@ -478,8 +494,8 @@ window.luoKartta = function (juuri, asetukset = {}) {
       const kLin = k0 * Math.pow(kohdeK / k0, e);
       const kaari = Math.sin(Math.PI * e);
       k = Math.exp(Math.log(kLin) * (1 - kaari) + Math.log(Math.min(kLin, kMid)) * kaari);
-      keski = ik(e); piirraNyt();
       if (s === 1) { animaatio.stop(); animaatio = null; }
+      keski = ik(e); piirraNyt();
     });
   }
 
@@ -546,7 +562,6 @@ window.luoKartta = function (juuri, asetukset = {}) {
     aktiivinen = paalle; alue.classList.toggle('aktiivinen', paalle);
   };
   const osoittimet = new Map();
-  let veto = null, nipistys = null;
 
   let esiveto = null;
   canvas.addEventListener('pointerdown', e => {
@@ -599,7 +614,7 @@ window.luoKartta = function (juuri, asetukset = {}) {
     if (osoittimet.size < 2) nipistys = null;
     const napautus = veto && !veto.liikkui;
     veto = null;
-    if (!napautus) return;
+    if (!napautus) { piirra(); return; }
     aktivoi(true);
     const o = osuma(e);
     if (!o) { naytaVihje(null); return; }
@@ -620,6 +635,7 @@ window.luoKartta = function (juuri, asetukset = {}) {
     if ((e.deltaY > 0 && k <= alaraja() * 1.001) || (e.deltaY < 0 && k >= K_MAX * .999)) return;
     e.preventDefault();
     if (animaatio) { animaatio.stop(); animaatio = null; }
+    liikahdus();
     zoomaaPisteeseen(Math.exp(-e.deltaY * (e.deltaMode === 1 ? .05 : .0018)), e.clientX - b.left, e.clientY - b.top);
     vihje.hidden = true;
   }, { passive: false });
