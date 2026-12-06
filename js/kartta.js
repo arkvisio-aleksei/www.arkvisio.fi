@@ -257,7 +257,8 @@ window.luoKartta = function (juuri, asetukset = {}) {
 
   // Näkyvän alueen säde pikseleinä kartan keskeltä.
   // Kortti- ja ikkunatilassa koko suorakaide näkyy, joten säde ulottuu kulmiin asti.
-  const nakyvaAlue = () => tausta ? Math.hypot(w, h) : haivytys ? Math.max(rx, ry) : kortti ? Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) : sade;
+  let lisaVara = 0;   // pohjakuvan reunavara: karsinnassa näkyvä alue on vastaavasti isompi
+  const nakyvaAlue = () => lisaVara * 1.42 + (tausta ? Math.hypot(w, h) : haivytys ? Math.max(rx, ry) : kortti ? Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) : sade);
 
   // Kaarien tihennys (precision) tarvitaan vain kaukaa, kun pallon kaarevuus näkyy. Lähellä kartta on
   // käytännössä tasainen, joten tihennys jätetään pois (suurin yksittäinen säästö piirrossa).
@@ -311,46 +312,114 @@ window.luoKartta = function (juuri, asetukset = {}) {
     piirtoPyydetty = true;
     requestAnimationFrame(() => { piirtoPyydetty = false; piirraNyt(); });
   }
+  // ---------- Pohjakartta välimuistiin ----------
+  // Maa, järvet ja rajat piirretään erilliseen kankaaseen (vähän näkymää isompana). Liikkeen aikana
+  // valmis kuva vain siirretään ja skaalataan, ja kohteet piirretään sen päälle. Kartta lasketaan
+  // uudelleen vasta kun liike pysähtyy tai kuva ei enää riitä. Tämä poistaa nykimisen lähinäkymissä.
+  const pohja = document.createElement('canvas'), pctx = pohja.getContext('2d');
+  let pohjaTila = null, vara = 0;
+  function piirraKartta(c) {
+    polku.context(c);
+    c.save();
+    c.beginPath(); polku({ type: 'Sphere' }); c.fillStyle = TYYLI.meri; c.fill(); c.clip();
+    if (k < 60) { c.beginPath(); polku(ruudukko); c.strokeStyle = TYYLI.ruudukko; c.lineWidth = .8; c.stroke(); }
+
+    const tarkka = k > 2, t = taso();
+    c.beginPath(); piirraOsat(tarkka ? osatMaailmaIlmanPohjolaa : osatMaailma, t); c.fillStyle = TYYLI.maa; c.fill();
+    if (tarkka) {
+      c.beginPath(); piirraOsat(osatPohjolaMuut, t);
+      c.fill(); c.strokeStyle = TYYLI.rajat; c.lineWidth = .8; c.stroke();
+    } else {
+      c.beginPath(); polku(rajatMaailma); c.strokeStyle = TYYLI.rajat; c.lineWidth = .5; c.stroke();
+    }
+    if (k > TARKKA_K * .5) lataaTarkka();
+    const T = k > TARKKA_K && tarkkaData;
+    c.beginPath(); piirraOsat(T ? tarkkaData.maa : osatSuomi, t); c.fillStyle = TYYLI.suomi; c.fill();
+    if (T) {
+      // Järvet ja kuntarajat. Rantaviivan oranssi hiipuu lähennettäessä, ettei saaristo peity viivoihin.
+      c.save(); c.globalAlpha = Math.max(.35, Math.min(1, 1.25 - Math.log10(k) * .4));
+      c.strokeStyle = TYYLI.suomiReuna; c.lineWidth = 1; c.stroke(); c.restore();
+      c.beginPath(); piirraOsat(tarkkaData.jarvet, t); c.fillStyle = TYYLI.meri; c.fill();
+      c.strokeStyle = TYYLI.jarviReuna; c.lineWidth = .7; c.stroke();
+      if (k > 22) {
+        c.beginPath();
+        for (const v of tarkkaData.viivat) if (laatikkoNakyy(v)) polku({ type: 'LineString', coordinates: v.pisteet });
+        c.setLineDash([3, 3]); c.strokeStyle = TYYLI.kuntaraja; c.lineWidth = .8; c.stroke(); c.setLineDash([]);
+      }
+    } else {
+      c.strokeStyle = TYYLI.suomiReuna; c.lineWidth = k > 2 ? 1.2 : .9; c.stroke();
+    }
+    c.restore();
+    polku.context(ctx);
+  }
+  // Kattaako pallo koko kankaan (silloin kuvaa voi siirtää ilman että reunat paljastuvat)?
+  const kattaa = () => vapaa && !haivytys && sade * k > nakyvaAlue() * 1.05 && k > 5;
+  function teePohja() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vara = Math.round(Math.max(w, h) * .25);
+    const W = w + 2 * vara, H = h + 2 * vara;
+    // iOS rajoittaa kankaan pinta-alaa: pienennetään tarkkuutta tarvittaessa
+    const pd = Math.min(dpr, Math.sqrt(12e6 / (W * H)));
+    if (pohja.width !== Math.round(W * pd) || pohja.height !== Math.round(H * pd)) { pohja.width = Math.round(W * pd); pohja.height = Math.round(H * pd); }
+    pctx.setTransform(pd, 0, 0, pd, 0, 0);
+    pctx.clearRect(0, 0, W, H);
+    proj.translate([cx + vara, cy + vara]).clipExtent([[-2, -2], [W + 2, H + 2]]);
+    lisaVara = vara;
+    piirraKartta(pctx);
+    lisaVara = 0;
+    asetaProj();
+    pohjaTila = { k, keski: keski.slice(), w, h, T: !!(k > TARKKA_K && tarkkaData), t: taso() };
+  }
+  // Voiko valmista kuvaa käyttää nykyiseen näkymään? Palauttaa siirron [x, y, kierto, skaala] tai null.
+  // Siirto lasketaan projisoimalla pohjakuvan keskipiste ja piste hieman sen pohjoispuolella:
+  // näin skaalaus ja pieni kierto (pituuspiirit kallistuvat sivuttain siirrettäessä) täsmäävät.
+  function pohjanPaikka(liike) {
+    if (!pohjaTila || pohjaTila.w !== w || pohjaTila.h !== h) return null;
+    if (!liike && (pohjaTila.k !== k || pohjaTila.keski[0] !== keski[0] || pohjaTila.keski[1] !== keski[1]
+      || pohjaTila.T !== !!(k > TARKKA_K && tarkkaData) || pohjaTila.t !== taso())) return null;
+    if (!liike) return [cx, cy, 0, 1];
+    if (d3.geoDistance(pohjaTila.keski, keski) > 1) return null;
+    const e = .01, p = proj(pohjaTila.keski), q = proj([pohjaTila.keski[0], pohjaTila.keski[1] + e]);
+    if (!p || !q) return null;
+    const vx = q[0] - p[0], vy = q[1] - p[1];
+    const sk = Math.hypot(vx, vy) / (e * Math.PI / 180 * sade * pohjaTila.k), kierto = Math.atan2(vx, -vy);
+    if (sk < .6 || sk > 1.8) return null;
+    // Kankaan kulmien pitää osua pohjakuvan sisään
+    const W = w + 2 * vara, H = h + 2 * vara, cos = Math.cos(-kierto), sin = Math.sin(-kierto);
+    for (const [X, Y] of [[0, 0], [w, 0], [0, h], [w, h]]) {
+      const dx = X - p[0], dy = Y - p[1];
+      const u = (dx * cos - dy * sin) / sk + cx + vara, v = (dx * sin + dy * cos) / sk + cy + vara;
+      if (u < 0 || v < 0 || u > W || v > H) return null;
+    }
+    return [p[0], p[1], kierto, sk];
+  }
   function piirraNyt() {
     if (!w) return;
     asetaProj();
     ctx.clearRect(0, 0, w, h);
 
+    if (kattaa()) {
+      if (k > TARKKA_K * .5) lataaTarkka();
+      let paikka = pohjanPaikka(liikkeessa());
+      if (!paikka) { teePohja(); paikka = [cx, cy, 0, 1]; }
+      const [px, py, kierto, sk] = paikka;
+      ctx.fillStyle = TYYLI.meri; ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(px, py); if (kierto) ctx.rotate(kierto); ctx.scale(sk, sk);
+      ctx.drawImage(pohja, -(cx + vara), -(cy + vara), w + 2 * vara, h + 2 * vara);
+      ctx.restore();
+      ctx.save();
+      piirraKohteet();
+      ctx.restore();
+      return;
+    }
+    pohjaTila = null;
     // Pyöreä ikkuna: lähennettäessä pallo ei kasva ikkunaa suuremmaksi,
     // vaan kartta tarkentuu ympyrän sisällä.
     const ikkuna = () => { ctx.beginPath(); ctx.arc(cx, cy, sade * Math.min(1, k), 0, Math.PI * 2); };
     ctx.save();
     if (!vapaa) { ikkuna(); ctx.clip(); }
-    ctx.save();
-    ctx.beginPath(); polku({ type: 'Sphere' }); ctx.fillStyle = TYYLI.meri; ctx.fill(); ctx.clip();
-    if (k < 60) { ctx.beginPath(); polku(ruudukko); ctx.strokeStyle = TYYLI.ruudukko; ctx.lineWidth = .8; ctx.stroke(); }
-
-    const tarkka = k > 2, t = taso();
-    ctx.beginPath(); piirraOsat(tarkka ? osatMaailmaIlmanPohjolaa : osatMaailma, t); ctx.fillStyle = TYYLI.maa; ctx.fill();
-    if (tarkka) {
-      ctx.beginPath(); piirraOsat(osatPohjolaMuut, t);
-      ctx.fill(); ctx.strokeStyle = TYYLI.rajat; ctx.lineWidth = .8; ctx.stroke();
-    } else {
-      ctx.beginPath(); polku(rajatMaailma); ctx.strokeStyle = TYYLI.rajat; ctx.lineWidth = .5; ctx.stroke();
-    }
-    if (k > TARKKA_K * .5) lataaTarkka();
-    const T = k > TARKKA_K && tarkkaData;
-    ctx.beginPath(); piirraOsat(T ? tarkkaData.maa : osatSuomi, t); ctx.fillStyle = TYYLI.suomi; ctx.fill();
-    if (T) {
-      // Järvet ja kuntarajat. Rantaviivan oranssi hiipuu lähennettäessä, ettei saaristo peity viivoihin.
-      ctx.save(); ctx.globalAlpha = Math.max(.35, Math.min(1, 1.25 - Math.log10(k) * .4));
-      ctx.strokeStyle = TYYLI.suomiReuna; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
-      ctx.beginPath(); piirraOsat(tarkkaData.jarvet, t); ctx.fillStyle = TYYLI.meri; ctx.fill();
-      ctx.strokeStyle = TYYLI.jarviReuna; ctx.lineWidth = .7; ctx.stroke();
-      if (k > 22) {
-        ctx.beginPath();
-        for (const v of tarkkaData.viivat) if (laatikkoNakyy(v)) polku({ type: 'LineString', coordinates: v.pisteet });
-        ctx.setLineDash([3, 3]); ctx.strokeStyle = TYYLI.kuntaraja; ctx.lineWidth = .8; ctx.stroke(); ctx.setLineDash([]);
-      }
-    } else {
-      ctx.strokeStyle = TYYLI.suomiReuna; ctx.lineWidth = k > 2 ? 1.2 : .9; ctx.stroke();
-    }
-    ctx.restore();
+    piirraKartta(ctx);
 
     piirraKohteet();
     ctx.restore();
