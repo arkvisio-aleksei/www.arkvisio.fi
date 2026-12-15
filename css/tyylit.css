@@ -1802,35 +1802,39 @@ html[data-siirto="taakse"]::view-transition-new(root) { animation-name: hihna-si
 }
 
 /* ---------- Etusivun kohdekollaasi (js/kollaasi.js) ----------
-   Sarakkeet liukuvat vuorotellen ylös ja alas, kukin omaan tahtiinsa.
-   Nauhassa on sama kuvalista kahdesti, joten -50 %:n siirto jatkuu saumatta. */
-.kollaasi-osio { padding: 0 var(--reuna-o) clamp(40px, 6vw, 72px) var(--reuna); }
+   Kaksi kerrosta kallistetulla pinnalla: takana pienet sumeat kuvat,
+   edessä terävät kortit. JS liu'uttaa kerroksia eri nopeuksilla. */
+.kollaasi-osio { padding: 0 0 clamp(40px, 6vw, 72px); }
 .kollaasi {
-  max-width: var(--leveys); margin: 0 auto; height: min(560px, 70vh); overflow: hidden;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
-  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
-          mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  position: relative; height: min(600px, 76vh); overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-.kollaasi-nauha { display: flex; flex-direction: column; gap: 10px; animation: kollaasi-ylos var(--aika, 40s) linear infinite; }
-.kollaasi-sarake.alas .kollaasi-nauha { animation-name: kollaasi-alas; }
-@keyframes kollaasi-ylos { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 5px)); } }
-@keyframes kollaasi-alas { from { transform: translateY(calc(-50% - 5px)); } to { transform: translateY(0); } }
-.kollaasi-ruutu { position: relative; display: block; flex: none; aspect-ratio: 16 / 10; border-radius: 3px; overflow: hidden; background: var(--pinta); }
-.kollaasi-ruutu img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
-.kollaasi-ruutu span {
+.kollaasi-lava {
+  position: absolute; left: -10%; right: -10%; top: 50%;
+  transform: rotate(-4deg) scale(1.08); transform-origin: 50% 50%;
+}
+.kollaasi-kerros { position: absolute; left: 0; top: 0; will-change: transform; }
+.kollaasi-jakso { position: absolute; inset: 0 auto 0 0; width: 50%; }
+.kollaasi-kerros.tausta { filter: blur(3px); opacity: .5; }
+.kollaasi-tausta-kuva, .kollaasi-kortti { position: absolute; display: block; overflow: hidden; border-radius: 4px; background: var(--pinta); }
+.kollaasi-tausta-kuva img, .kollaasi-kortti img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kollaasi-kortti {
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s;
+}
+.kollaasi-kortti img { transition: transform .6s ease; }
+.kollaasi-kortti span {
   position: absolute; left: 10px; bottom: 7px; font-size: 13px; color: #fff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, .7); opacity: 0; transition: opacity .2s;
 }
 @media (hover: hover) {
-  .kollaasi:hover .kollaasi-nauha { animation-play-state: paused; }
-  .kollaasi-ruutu:hover img { transform: scale(1.04); }
-  .kollaasi-ruutu:hover span { opacity: 1; }
+  .kollaasi-kortti:hover { transform: scale(1.06); z-index: 2; box-shadow: 0 28px 60px -20px rgba(0, 0, 0, .7); }
+  .kollaasi-kortti:hover img { transform: scale(1.04); }
+  .kollaasi-kortti:hover span { opacity: 1; }
 }
 @media (max-width: 700px) {
-  .kollaasi { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 460px; gap: 8px; }
-  .kollaasi-nauha { gap: 8px; }
-  .kollaasi-sarake:nth-child(n+4) { display: none; }
-  @keyframes kollaasi-ylos { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 4px)); } }
-  @keyframes kollaasi-alas { from { transform: translateY(calc(-50% - 4px)); } to { transform: translateY(0); } }
+  .kollaasi { height: 440px; }
+  .kollaasi-kortti span { opacity: 1; font-size: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .kollaasi-nauha { animation: none; } }
