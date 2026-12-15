@@ -1802,8 +1802,8 @@ html[data-siirto="taakse"]::view-transition-new(root) { animation-name: hihna-si
 }
 
 /* ---------- Etusivun kohdekollaasi (js/kollaasi.js) ----------
-   Kaksi kerrosta kallistetulla pinnalla: takana pienet sumeat kuvat,
-   edessä terävät kortit. JS liu'uttaa kerroksia eri nopeuksilla. */
+   Kaksi kerrosta: takana pienet sumeat kuvat, edessä terävät kortit.
+   JS siirtää kerroksia vieritettäessä eri nopeuksilla. */
 .kollaasi-osio { padding: 0 0 clamp(40px, 6vw, 72px); }
 .kollaasi {
   position: relative; height: min(600px, 76vh); overflow: hidden;
@@ -1811,12 +1811,7 @@ html[data-siirto="taakse"]::view-transition-new(root) { animation-name: hihna-si
           mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
-.kollaasi-lava {
-  position: absolute; left: -10%; right: -10%; top: 50%;
-  transform: rotate(-4deg) scale(1.08); transform-origin: 50% 50%;
-}
-.kollaasi-kerros { position: absolute; left: 0; top: 0; will-change: transform; }
-.kollaasi-jakso { position: absolute; inset: 0 auto 0 0; width: 50%; }
+.kollaasi-kerros { position: absolute; left: 0; right: 0; will-change: transform; }
 .kollaasi-kerros.tausta { filter: blur(3px); opacity: .5; }
 .kollaasi-tausta-kuva, .kollaasi-kortti { position: absolute; display: block; overflow: hidden; border-radius: 4px; background: var(--pinta); }
 .kollaasi-tausta-kuva img, .kollaasi-kortti img { display: block; width: 100%; height: 100%; object-fit: cover; }
